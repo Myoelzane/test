@@ -83,6 +83,13 @@ public class Payment extends javax.swing.JFrame {
         }
         
         lbltotal.setText(String.format("Total: ₱%,.2f", total));
+
+        if (total > 0 && currentUsername != null && !currentUsername.isBlank()) {
+            String selectedPlan = chkbasic.isSelected() ? "BASIC CONNECT"
+                    : chksmart.isSelected() ? "SMART CONNECT" : "ULTRA CONNECT";
+            AccountData.savePlanSelection(currentUsername, selectedPlan,
+                    String.format("₱%,.2f", total));
+        }
     }
 
     private String paymentLinkUsername() {
@@ -182,8 +189,20 @@ public class Payment extends javax.swing.JFrame {
         recentDate = java.time.LocalDateTime.now()
                 .format(java.time.format.DateTimeFormatter.ofPattern(
                         "MMM dd, yyyy"));
+
+        if (currentUsername != null && !currentUsername.isBlank()) {
+            AccountData.markPlanPaid(currentUsername, plan,
+                    String.format("₱%,.2f", selectedAmount(plan)));
+        }
             
    
+    }
+
+    private double selectedAmount(String plan) {
+        if ("BASIC CONNECT".equals(plan)) return 1300;
+        if ("SMART CONNECT".equals(plan)) return 2500;
+        if ("ULTRA CONNECT".equals(plan)) return 3500;
+        return 0;
     }
     
         

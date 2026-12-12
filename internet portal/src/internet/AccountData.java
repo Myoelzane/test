@@ -14,6 +14,7 @@ import java.util.Scanner;
 public class AccountData {
      static String file = "accounts.txt";
     private static final String paymentLinksFile = "payment_links.txt";
+    private static final String serviceStatusFile = "service_status.txt";
 
     /** Marks the GCash account as linked for this user. No account details are saved. */
     public static boolean isPaymentAccountLinked(String username) {
@@ -42,6 +43,64 @@ public class AccountData {
         }
         try (FileWriter writer = new FileWriter(paymentLinksFile, true)) {
             writer.write(username + System.lineSeparator());
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /** Saves a user's selected internet plan as an unpaid monthly bill. */
+    public static boolean savePlanSelection(String username, String plan, String amount) {
+        return saveServiceStatus(username, plan, amount, "TO BE PAID");
+    }
+
+    /** Marks the selected plan as paid after the payment screen confirms it. */
+    public static boolean markPlanPaid(String username, String plan, String amount) {
+        return saveServiceStatus(username, plan, amount, "PAID");
+    }
+
+    /** Returns plan, bill amount, and payment status for the signed-in user. */
+    public static String[] getServiceStatus(String username) {
+        if (username == null || username.isBlank()) {
+            return new String[] {"", "", ""};
+        }
+        try (Scanner reader = new Scanner(new File(serviceStatusFile))) {
+            while (reader.hasNextLine()) {
+                String[] data = reader.nextLine().split("\\|", -1);
+                if (data.length >= 4 && data[0].equals(username)) {
+                    return new String[] {data[1], data[2], data[3]};
+                }
+            }
+        } catch (IOException e) {
+            // No saved plan yet; use the defaults below.
+        }
+        return new String[] {"", "", ""};
+    }
+
+    private static boolean saveServiceStatus(String username, String plan,
+            String amount, String status) {
+        if (username == null || username.isBlank()) {
+            return false;
+        }
+        java.nio.file.Path statusPath = new File(serviceStatusFile).toPath();
+        try {
+            java.util.List<String> rows = java.nio.file.Files.exists(statusPath)
+                    ? java.nio.file.Files.readAllLines(statusPath)
+                    : new java.util.ArrayList<>();
+            String row = String.join("|", username, plan, amount, status);
+            boolean updated = false;
+            for (int i = 0; i < rows.size(); i++) {
+                String[] data = rows.get(i).split("\\|", -1);
+                if (data.length > 0 && data[0].equals(username)) {
+                    rows.set(i, row);
+                    updated = true;
+                    break;
+                }
+            }
+            if (!updated) {
+                rows.add(row);
+            }
+            java.nio.file.Files.write(statusPath, rows);
             return true;
         } catch (IOException e) {
             return false;

@@ -26,6 +26,29 @@ public class dashboard extends javax.swing.JFrame {
         if (username != null && !username.isBlank()) {
             jLabel2.setText("Welcome back, " + username + "!");
         }
+        updateAccountIndicators();
+    }
+
+    private void updateAccountIndicators() {
+        if (loggedInUsername == null || loggedInUsername.isBlank()) {
+            lblConnectionValue.setText("");
+            lblPaymentValue.setText("");
+            lblWifiPlanValue.setText("");
+            return;
+        }
+
+        String[] service = AccountData.getServiceStatus(loggedInUsername);
+        String paymentStatus = service[2].isBlank() ? "TO BE PAID" : service[2];
+        String wifiPlan = service[0].isBlank() ? "No plan selected" : service[0];
+        String connection = "PAID".equalsIgnoreCase(paymentStatus)
+                ? "Connected" : "No Internet";
+        lblConnectionValue.setText(connection);
+        lblPaymentValue.setText(paymentStatus);
+        lblWifiPlanValue.setText(wifiPlan);
+        lblConnectionValue.setForeground("Connected".equals(connection)
+                ? new java.awt.Color(0, 180, 100) : new java.awt.Color(255, 120, 100));
+        lblPaymentValue.setForeground("PAID".equalsIgnoreCase(paymentStatus)
+                ? new java.awt.Color(0, 180, 100) : new java.awt.Color(255, 190, 70));
     }
 
     /**
@@ -62,6 +85,9 @@ public class dashboard extends javax.swing.JFrame {
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
+        lblConnectionValue = new javax.swing.JLabel();
+        lblPaymentValue = new javax.swing.JLabel();
+        lblWifiPlanValue = new javax.swing.JLabel();
         settingsLbl = new javax.swing.JLabel();
         billingsLbl = new javax.swing.JLabel();
         helpLbl = new javax.swing.JLabel();
@@ -258,23 +284,41 @@ public class dashboard extends javax.swing.JFrame {
             .addGap(0, 11, Short.MAX_VALUE)
         );
 
-        jLabel3.setIcon(new javax.swing.ImageIcon("C:\\Users\\Personal\\Downloads\\testers\\buffering.png")); // NOI18N
+        jLabel3.setIcon(new javax.swing.ImageIcon("C:\\Users\\Personal\\Documents\\NetBeansProjects\\internet portal\\src\\internet\\icon_connection.png")); // NOI18N
 
-        jLabel4.setIcon(new javax.swing.ImageIcon("C:\\Users\\Personal\\Downloads\\testers\\wifi.png")); // NOI18N
+        jLabel4.setIcon(new javax.swing.ImageIcon("C:\\Users\\Personal\\Documents\\NetBeansProjects\\internet portal\\src\\internet\\icon_bills.png")); // NOI18N
 
-        jLabel5.setIcon(new javax.swing.ImageIcon("C:\\Users\\Personal\\Downloads\\testers\\bills.png")); // NOI18N
+        jLabel5.setIcon(new javax.swing.ImageIcon("C:\\Users\\Personal\\Documents\\NetBeansProjects\\internet portal\\src\\internet\\icon_wifi_plan.png")); // NOI18N
 
-        jLabel6.setFont(new java.awt.Font("Segoe UI", 3, 12)); // NOI18N
+        jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel6.setText("WIFI");
+        jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel6.setText("Payment status");
 
-        jLabel7.setFont(new java.awt.Font("Segoe UI", 3, 12)); // NOI18N
+        jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel7.setText("BUFFERING");
+        jLabel7.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel7.setText("Connection status");
 
-        jLabel8.setFont(new java.awt.Font("Segoe UI", 3, 12)); // NOI18N
+        jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel8.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel8.setText("BILLS");
+        jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel8.setText("Wi-Fi plan");
+
+        lblConnectionValue.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblConnectionValue.setForeground(new java.awt.Color(0, 180, 100));
+        lblConnectionValue.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblConnectionValue.setText("");
+
+        lblPaymentValue.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblPaymentValue.setForeground(new java.awt.Color(255, 190, 70));
+        lblPaymentValue.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblPaymentValue.setText("");
+
+        lblWifiPlanValue.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblWifiPlanValue.setForeground(new java.awt.Color(255, 255, 255));
+        lblWifiPlanValue.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblWifiPlanValue.setText("");
 
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
@@ -304,22 +348,22 @@ public class dashboard extends javax.swing.JFrame {
                                 .addGap(0, 0, Short.MAX_VALUE)))))
                 .addContainerGap())
             .addGroup(jPanel4Layout.createSequentialGroup()
+                .addGap(35, 35, 35)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addGap(89, 89, 89)
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addGap(77, 77, 77)
-                        .addComponent(jLabel7)))
-                .addGap(151, 151, 151)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel7, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblConnectionValue, javax.swing.GroupLayout.Alignment.TRAILING))
+                .addGap(55, 55, 55)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel4)
-                    .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblPaymentValue, javax.swing.GroupLayout.Alignment.TRAILING))
+                .addGap(55, 55, 55)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel8))
-                .addGap(103, 103, 103))
+                    .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel8, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblWifiPlanValue, javax.swing.GroupLayout.Alignment.TRAILING))
+                .addGap(35, 35, Short.MAX_VALUE))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -339,22 +383,27 @@ public class dashboard extends javax.swing.JFrame {
                                 .addComponent(jLabel1)
                                 .addGap(18, 18, 18)))))
                 .addComponent(jLabel2)
+                .addGap(35, 35, 35)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addGap(59, 59, 59)
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel7)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(lblConnectionValue))
                     .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addGap(60, 60, 60)
-                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jLabel6)
-                            .addComponent(jLabel8))
-                        .addGap(18, 18, 18)
-                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jLabel5)
-                            .addComponent(jLabel4))))
-                .addGap(95, 95, 95)
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel6)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblPaymentValue))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addComponent(jLabel5)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel8)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblWifiPlanValue)))
+                .addGap(42, 42, 42)
                 .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -623,6 +672,9 @@ public class dashboard extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lblConnectionValue;
+    private javax.swing.JLabel lblPaymentValue;
+    private javax.swing.JLabel lblWifiPlanValue;
     private javax.swing.JLabel paymentIcon;
     private javax.swing.JLabel settingsIcon;
     private javax.swing.JLabel settingsLbl;
