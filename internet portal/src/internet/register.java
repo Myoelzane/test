@@ -17,6 +17,19 @@ public class register extends javax.swing.JFrame {
      */
     public register() {
         initComponents();
+
+        javax.swing.JScrollPane registrationScrollPane =
+                new javax.swing.JScrollPane(panel);
+        registrationScrollPane.setBorder(null);
+        registrationScrollPane.setHorizontalScrollBarPolicy(
+                javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        registrationScrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        registrationScrollPane.setPreferredSize(
+                new java.awt.Dimension(panel.getPreferredSize().width, 700));
+
+        setContentPane(registrationScrollPane);
+        pack();
+        setLocationRelativeTo(null);
     }
 
     /**
