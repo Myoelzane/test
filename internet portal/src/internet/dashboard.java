@@ -393,6 +393,9 @@ public class dashboard extends javax.swing.JFrame {
         settingsLbl.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         settingsLbl.setText("Settings");
         settingsLbl.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                settingsLblMouseClicked(evt);
+            }
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 settingsLblMouseEntered(evt);
             }
@@ -475,6 +478,11 @@ public class dashboard extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void settingsLblMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_settingsLblMouseClicked
+        new Settings(loggedInUsername).setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_settingsLblMouseClicked
 
     private void billingsLblMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_billingsLblMouseClicked
         // TODO add your handling code here:
