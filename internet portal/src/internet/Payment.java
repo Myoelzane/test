@@ -61,9 +61,27 @@ public class Payment extends javax.swing.JFrame {
         });
         
         btnpaynow.addActionListener(e -> processPayment());
+        restoreSavedPayment();
         refreshPaymentAccountStatus();
         
         updateTotal();
+    }
+
+    private void restoreSavedPayment() {
+        String[] saved = AccountData.getPaymentDetails(currentUsername);
+        switch (saved[0]) {
+            case "BASIC CONNECT" -> chkbasic.setSelected(true);
+            case "SMART CONNECT" -> chksmart.setSelected(true);
+            case "ULTRA CONNECT" -> chkultra.setSelected(true);
+            default -> { }
+        }
+        switch (saved[3]) {
+            case "GCash" -> rdogcash.setSelected(true);
+            case "Credit" -> rdocredit.setSelected(true);
+            case "Cash" -> rdocash.setSelected(true);
+            case "Maya" -> rdomaya.setSelected(true);
+            default -> { }
+        }
     }
     
     private void updateTotal()
@@ -89,6 +107,26 @@ public class Payment extends javax.swing.JFrame {
                     : chksmart.isSelected() ? "SMART CONNECT" : "ULTRA CONNECT";
             AccountData.savePlanSelection(currentUsername, selectedPlan,
                     String.format("₱%,.2f", total));
+
+            String[] saved = AccountData.getPaymentDetails(currentUsername);
+            boolean alreadyPaid = selectedPlan.equals(saved[0])
+                    && "PAID".equalsIgnoreCase(saved[2]);
+            btnpaynow.setEnabled(!alreadyPaid);
+            btnpaynow.setText(alreadyPaid ? "PAYMENT CONFIRMED" : "PAY NOW");
+            if (alreadyPaid) {
+                recentPlan = saved[0];
+                recentMethod = saved[3];
+                recentAmount = lbltotal.getText();
+                recentDate = saved[4];
+            } else {
+                recentPlan = "";
+                recentMethod = "";
+                recentAmount = "";
+                recentDate = "";
+            }
+        } else if (total == 0) {
+            btnpaynow.setEnabled(true);
+            btnpaynow.setText("PAY NOW");
         }
     }
 
@@ -176,26 +214,33 @@ public class Payment extends javax.swing.JFrame {
             return;
         }
         
-        javax.swing.JOptionPane.showMessageDialog(this, 
-                "Wifi Plan: " + plan
-                + "\nPayment Method: " + method
-                + "\n" + lbltotal.getText()
-                + "\n\nPayment Details Confirmed!");
-        
-        recentPlan = plan;
-        recentMethod = method;
-        recentAmount = lbltotal.getText();
-        
-        recentDate = java.time.LocalDateTime.now()
+        String paymentDate = java.time.LocalDateTime.now()
                 .format(java.time.format.DateTimeFormatter.ofPattern(
                         "MMM dd, yyyy"));
 
         if (currentUsername != null && !currentUsername.isBlank()) {
-            AccountData.markPlanPaid(currentUsername, plan,
-                    String.format("₱%,.2f", selectedAmount(plan)));
+            boolean saved = AccountData.markPlanPaid(currentUsername, plan,
+                    String.format("₱%,.2f", selectedAmount(plan)), method, paymentDate);
+            if (!saved) {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "Payment confirmation could not be saved. Please try again.",
+                        "Save failed", javax.swing.JOptionPane.ERROR_MESSAGE);
+                return;
+            }
         }
-            
-   
+
+        recentPlan = plan;
+        recentMethod = method;
+        recentAmount = lbltotal.getText();
+        recentDate = paymentDate;
+        btnpaynow.setText("PAYMENT CONFIRMED");
+        btnpaynow.setEnabled(false);
+
+        javax.swing.JOptionPane.showMessageDialog(this,
+                "Wifi Plan: " + plan
+                + "\nPayment Method: " + method
+                + "\n" + lbltotal.getText()
+                + "\n\nPayment Details Confirmed!");
     }
 
     private double selectedAmount(String plan) {
@@ -1497,22 +1542,41 @@ public class Payment extends javax.swing.JFrame {
     }//GEN-LAST:event_btnLinkAccountActionPerformed
 
     private void btnviewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnviewActionPerformed
+        String plan = recentPlan;
+        String method = recentMethod;
+        String amount = recentAmount;
+        String date = recentDate;
+
+        // Reload the record when the details screen is opened so it also works
+        // after closing and reopening the Payment window.
+        if (currentUsername != null && !currentUsername.isBlank()) {
+            String[] saved = AccountData.getPaymentDetails(currentUsername);
+            if (saved.length >= 5 && "PAID".equalsIgnoreCase(saved[2])) {
+                plan = saved[0];
+                method = saved[3];
+                amount = saved[1];
+                date = saved[4];
+            } else {
+                plan = "";
+            }
+        }
+
+        if (plan.isBlank()) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "No confirmed transaction is saved for this account yet.",
+                    "Payment details", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        lblplan.setText(plan);
+        lbldate.setText(date == null || date.isBlank() ? "Not recorded" : date);
+        lblmethod.setText(method == null || method.isBlank() ? "Not recorded" : method);
+        lblamount.setText(amount == null || amount.isBlank() ? "Not recorded" : amount);
+
         pnlparent.removeAll();
         pnlparent.add(pnlview);
         pnlparent.repaint();
         pnlparent.revalidate();
-
-        if(recentPlan.isEmpty())
-        {
-            javax.swing.JOptionPane.showMessageDialog(this, "Complete your payment first. ");
-            return;
-        }
-
-        lblplan.setText(recentPlan);
-        lblmethod.setText(recentMethod);
-        lblamount.setText(recentAmount);
-        lbldate.setText(recentDate);
-        // TODO add your handling code here:
     }//GEN-LAST:event_btnviewActionPerformed
 
     private void btnpayActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnpayActionPerformed

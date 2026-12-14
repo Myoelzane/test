@@ -51,12 +51,35 @@ public class AccountData {
 
     /** Saves a user's selected internet plan as an unpaid monthly bill. */
     public static boolean savePlanSelection(String username, String plan, String amount) {
-        return saveServiceStatus(username, plan, amount, "TO BE PAID");
+        return saveServiceStatus(username, plan, amount, "TO BE PAID", "", "");
     }
 
     /** Marks the selected plan as paid after the payment screen confirms it. */
-    public static boolean markPlanPaid(String username, String plan, String amount) {
-        return saveServiceStatus(username, plan, amount, "PAID");
+    public static boolean markPlanPaid(String username, String plan, String amount,
+            String method, String date) {
+        return saveServiceStatus(username, plan, amount, "PAID", method, date);
+    }
+
+    /** Returns the saved plan, amount, status, method, and date for one user. */
+    public static String[] getPaymentDetails(String username) {
+        if (username == null || username.isBlank()) {
+            return new String[] {"", "", "", "", ""};
+        }
+        try (Scanner reader = new Scanner(new File(serviceStatusFile))) {
+            while (reader.hasNextLine()) {
+                String[] data = reader.nextLine().split("\\|", -1);
+                if (data.length >= 4 && data[0].equals(username)) {
+                    return new String[] {
+                        data[1], data[2], data[3],
+                        data.length > 4 ? data[4] : "",
+                        data.length > 5 ? data[5] : ""
+                    };
+                }
+            }
+        } catch (IOException e) {
+            // There is no saved payment yet.
+        }
+        return new String[] {"", "", "", "", ""};
     }
 
     /** Returns plan, bill amount, and payment status for the signed-in user. */
@@ -78,7 +101,7 @@ public class AccountData {
     }
 
     private static boolean saveServiceStatus(String username, String plan,
-            String amount, String status) {
+            String amount, String status, String method, String date) {
         if (username == null || username.isBlank()) {
             return false;
         }
@@ -87,11 +110,28 @@ public class AccountData {
             java.util.List<String> rows = java.nio.file.Files.exists(statusPath)
                     ? java.nio.file.Files.readAllLines(statusPath)
                     : new java.util.ArrayList<>();
-            String row = String.join("|", username, plan, amount, status);
+            String row = String.join("|", username, plan, amount, status,
+                    method == null ? "" : method, date == null ? "" : date);
             boolean updated = false;
             for (int i = 0; i < rows.size(); i++) {
                 String[] data = rows.get(i).split("\\|", -1);
                 if (data.length > 0 && data[0].equals(username)) {
+                    boolean samePlan = data.length > 1 && data[1].equals(plan);
+                    boolean alreadyPaid = data.length > 3
+                            && "PAID".equalsIgnoreCase(data[3]);
+                    if (samePlan && alreadyPaid && "TO BE PAID".equals(status)) {
+                        return true;
+                    }
+                    if (samePlan) {
+                        String oldMethod = data.length > 4 ? data[4] : "";
+                        String oldDate = data.length > 5 ? data[5] : "";
+                        String newMethod = method == null || method.isBlank()
+                                ? oldMethod : method;
+                        String newDate = date == null || date.isBlank()
+                                ? oldDate : date;
+                        row = String.join("|", username, plan, amount, status,
+                                newMethod, newDate);
+                    }
                     rows.set(i, row);
                     updated = true;
                     break;
