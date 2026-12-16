@@ -1,0 +1,134 @@
+:root {
+  --pink: #f5d5e0;
+  --lavender: #6667ab;
+  --purple: #7b337e;
+  --deep-purple: #420d4b;
+  --night: #210635;
+  --pale-blue: #e8f0ff;
+  --white: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 100%;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 32px;
+  background: linear-gradient(110deg, var(--lavender), var(--purple));
+  color: var(--night);
+  font-family: Arial, sans-serif;
+}
+
+h2 {
+  color: var(--pink);
+}
+
+a[href*="dashboard"] {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--night);
+  color: var(--pink);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+a[href*="dashboard"]:hover {
+  background: var(--deep-purple);
+}
+
+form {
+  margin: 20px 0 28px;
+}
+
+form label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: bold;
+}
+
+form input,
+form select {
+  width: 100%;
+  max-width: 100%;
+  height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #d8c4dc;
+  border-radius: 8px;
+  background: var(--pale-blue);
+  color: var(--night);
+  font: inherit;
+}
+
+form input:focus,
+form select:focus {
+  outline: 2px solid var(--lavender);
+}
+
+form button,
+form input[type="submit"] {
+  width: auto;
+  margin-top: 18px;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--deep-purple);
+  color: var(--white);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+form button:hover,
+form input[type="submit"]:hover {
+  background: var(--purple);
+}
+
+table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--white);
+}
+
+th,
+td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #eee5f0;
+  text-align: left;
+}
+
+th {
+  background: var(--lavender);
+  color: var(--white);
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+tr:hover td {
+  background: #fbf4fa;
+}
+
+td a {
+  color: var(--purple);
+  font-weight: bold;
+}
+
+@media (max-width: 650px) {
+  body {
+    padding: 18px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}
